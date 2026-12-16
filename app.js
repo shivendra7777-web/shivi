@@ -24,7 +24,7 @@ const THEME_COLOR = { paper: "#f7f3ea", sepia: "#efe2c4", night: "#121417" };
 function applyPrefs() {
   document.documentElement.style.setProperty("--fs", prefs.fs + "px");
   Object.keys(THEME_COLOR).forEach(t => document.body.classList.toggle("theme-" + t, prefs.theme === t));
-  ["serif", "sans"].forEach(f => document.body.classList.toggle("font-" + f, prefs.font === f));
+  ["serif","sans","inter","atkinson","lexend"].forEach(f => document.body.classList.toggle("font-" + f, prefs.font === f));
   document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("on", b.dataset.theme === prefs.theme));
   document.querySelectorAll("[data-font]").forEach(b => b.classList.toggle("on", b.dataset.font === prefs.font));
   $('meta[name="theme-color"]').content = THEME_COLOR[prefs.theme];
