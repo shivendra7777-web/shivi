@@ -219,28 +219,30 @@ if (window.visualViewport) {
 
 /* ---------- App UI ---------- */
 let xp=store.get("xp",0), saved=store.get("saved",[]), streak=store.get("streak",{d:"",n:0}), seen=store.get("seen",{}), xpKeys=store.get("xpKeys",[]);
+let lang=store.get("lang","en");
+const tr=(ch,ti)=>{ const box=document.createElement("div"); box.innerHTML=ch.topics[ti].theory; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti][i]); return box; };
 const byId=id=>chapters.find(c=>c.id===+id);
 function award(key,n){ if(xpKeys.includes(key))return; xpKeys.push(key); xp+=n; store.set("xpKeys",xpKeys); store.set("xp",xp); toast("+"+n+" XP"); }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),1200); }
 function touchStreak(){ const day=o=>new Date(Date.now()-o*864e5).toDateString(); if(streak.d===day(0))return; streak={d:day(0),n:streak.d===day(1)?streak.n+1:1}; store.set("streak",streak); }
 
 /* theory ko screen-size cards me todna */
-function chunks(html){
-  const box=document.createElement("div"); box.innerHTML=html; const out=[]; let buf="",len=0;
+function chunks(box){
+  const split=s=>s.split(/(?<=[.?!]) (?=[A-Z<])/); const out=[]; let buf="",len=0;
   const flush=()=>{ if(buf)out.push(buf); buf=""; len=0; };
   const add=(h,l)=>{ if(len&&len+l>430)flush(); buf+=h; len+=l; };
   [...box.children].forEach(el=>{
     if(el.tagName==="TABLE"){ flush(); const r=[...el.rows], head=r.shift().outerHTML;
       for(let i=0;i<r.length;i+=3) out.push(`<div class="scroll"><table>${head}${r.slice(i,i+3).map(x=>x.outerHTML).join("")}</table></div>`); }
-    else if(el.tagName==="P") el.innerHTML.split(/(?<=[.?!]) (?=[A-Z<])/).forEach((t,i)=>{ if(i===0&&len>250)flush(); add(`<p>${t}</p>`,t.replace(/<[^>]+>/g,"").length); });
-    else add(el.outerHTML,el.textContent.length);
+    else if(el.tagName==="P") { const en=split(el.innerHTML), hi=el.hi&&split(el.hi); en.forEach((t,i)=>{ if(i===0&&len>250)flush(); const show=!hi?t:i<en.length-1?hi[i]||"":hi.slice(i).join(" "); add(`<p>${show}</p>`,t.replace(/<[^>]+>/g,"").length); }); }
+    else { const l=el.textContent.length; if(el.hi)el.innerHTML=el.hi; else if(el.tagName==="OL"||el.tagName==="UL")[...el.children].forEach(li=>{ if(li.hi)li.innerHTML=li.hi; }); add(el.outerHTML,l); }
   });
   flush(); return out;
 }
 function cardsFor(ch){
   const c=[];
   ch.topics.forEach((t,ti)=>{
-    chunks(t.theory).forEach(h=>c.push({ti,tag:"Concept",h}));
+    chunks(tr(ch,ti)).forEach(h=>c.push({ti,tag:"Concept",h}));
     (t.diagrams||[]).forEach(d=>c.push({ti,tag:"Diagram",h:`<h3>${esc(d.title)}</h3><div class="mermaid-box" data-src="${encodeURIComponent(d.code)}">Loading…</div>`}));
     (t.examples||[]).forEach((x,ei)=>{ const id=`ex-${ti}-${ei}`; c.push({ti,tag:"Code",h:`<h3>${esc(x.title)}</h3><pre class="code" id="${id}-src">${esc(x.code)}</pre><button class="btn" data-run="${id}">▶ Run</button> <button class="btn alt" data-lab="${id}">Edit in Lab</button><pre class="output" id="${id}-out"></pre><div class="explain">${x.explanation||""}</div>`}); });
   });
@@ -289,6 +291,7 @@ function render(){
 function go(h){ location.hash=h; }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t||t.dataset.k!==undefined)return; const d=t.dataset;
+  if(t.id==="langBtn"){ lang=lang==="hi"?"en":"hi"; store.set("lang",lang); t.classList.toggle("on",lang==="hi"); return; }
   if(t.id==="aaBtn"){ $("#readerPanel").hidden^=1; return; }
   if(d.font){ prefs.font=d.font; applyPrefs(); return; }
   if(d.tab) go(d.tab==="learn"||d.tab==="practice"?d.tab+"/"+current:d.tab);
@@ -309,5 +312,5 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.target.classList?.contains("editor")&&e.key==="Tab"){ e.preventDefault(); insertText(e.target,"    "); } });
 window.addEventListener("hashchange",render);
-applyPrefs(); render();
+applyPrefs(); $("#langBtn").classList.toggle("on",lang==="hi"); render();
 setTimeout(()=>loadPython().catch(()=>{}),1500);

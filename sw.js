@@ -2,7 +2,7 @@
 const VERSION = "pzh-v2";
 const CHAPTERS = Array.from({ length: 14 }, (_, i) => `chapters/ch${String(i + 1).padStart(2, "0")}.js`);
 const SHELL = [
-  "./", "index.html", "app.js", "pwa.js", "styles.css", "manifest.webmanifest",
+  "./", "index.html", "app.js", "hinglish.js", "pwa.js", "styles.css", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "vendor/mermaid.min.js",
   "pyodide/pyodide.js", "pyodide/pyodide.asm.js", "pyodide/pyodide.asm.wasm",
   "pyodide/python_stdlib.zip", "pyodide/pyodide-lock.json",
