@@ -1,5 +1,6 @@
 if ("serviceWorker" in navigator) (async () => {
   try {
+    await loadPython(); // Python first, extra packages afterwards
     await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }));
