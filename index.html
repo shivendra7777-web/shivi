@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f7f3ea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Python">
+<title>Python Zero to Hero</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="readProgress"></div>
+<header class="topbar"><h1 id="title"></h1><span id="runtimeStatus" class="status">Py</span><button id="aaBtn" aria-label="Theme and text size">Aa</button></header>
+<div id="readerPanel" hidden><div><button class="btn alt" data-theme="paper">Light</button><button class="btn alt" data-theme="sepia">Sepia</button><button class="btn alt" data-theme="night">Night</button></div><div><button class="btn alt" data-fs="-1">A−</button><button class="btn alt" data-fs="1">A+</button><button class="btn alt" data-font="serif">Serif</button><button class="btn alt" data-font="sans">Sans</button></div></div>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<div id="keybar" aria-label="Code keys"></div>
+<nav><button data-tab="home"><b>⌂</b>Home</button><button data-tab="learn"><b>▤</b>Learn</button><button data-tab="practice"><b>✎</b>Practice</button><button data-tab="lab"><b>⌨</b>Lab</button><button data-tab="me"><b>★</b>Bookmarks</button></nav>
+<script>
+  window.CHAPTERS = [];
+  function registerChapter(ch) { window.CHAPTERS.push(ch); }
+</script>
+<script src="chapters/ch01.js"></script>
+<script src="chapters/ch02.js"></script>
+<script src="chapters/ch03.js"></script>
+<script src="chapters/ch04.js"></script>
+<script src="chapters/ch05.js"></script>
+<script src="chapters/ch06.js"></script>
+<script src="chapters/ch07.js"></script>
+<script src="chapters/ch08.js"></script>
+<script src="chapters/ch09.js"></script>
+<script src="chapters/ch10.js"></script>
+<script src="chapters/ch11.js"></script>
+<script src="chapters/ch12.js"></script>
+<script src="chapters/ch13.js"></script>
+<script src="chapters/ch14.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
