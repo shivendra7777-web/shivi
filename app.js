@@ -221,7 +221,7 @@ if (window.visualViewport) {
 let xp=store.get("xp",0), saved=store.get("saved",[]), streak=store.get("streak",{d:"",n:0}), seen=store.get("seen",{}), xpKeys=store.get("xpKeys",[]);
 let lang=store.get("lang","en");
 const hx=(ch,k,i)=>lang==="hi"&&window.HIX?.[ch.id]?.[k][i];
-const tr=(ch,ti)=>{ const box=document.createElement("div"); box.innerHTML=ch.topics[ti].theory; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti][i]); return box; };
+const tr=(ch,ti)=>{ const box=document.createElement("div"); box.innerHTML=ch.topics[ti].theory; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti][i]); if(h)box.querySelectorAll("td").forEach(c=>{ const v=window.HIT[c.innerHTML.trim()]; if(v)c.textContent=v; }); return box; };
 const byId=id=>chapters.find(c=>c.id===+id);
 function award(key,n){ if(xpKeys.includes(key))return; xpKeys.push(key); xp+=n; store.set("xpKeys",xpKeys); store.set("xp",xp); toast("+"+n+" XP"); }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),1200); }
@@ -257,7 +257,7 @@ const views={
     return `<div class="scroller"><div class="stats"><div><b>${[0,1].some(o=>streak.d===new Date(Date.now()-o*864e5).toDateString())?streak.n:0}</b>day streak</div><div><b>${xp}</b>XP</div><div><b>${pct}%</b>done</div></div>
     <button class="hero" data-go="learn/${next.id}"><small>Continue learning</small><strong>${esc(next.title)}</strong><span>Chapter ${next.id}, card ${(seen[next.id]||0)+1}</span></button>
     <input id="search" type="search" placeholder="Search chapters or topics">
-    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol></div>`; },
+    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol><small>Version 7</small></div>`; },
   learn(ch){ const cards=cardsFor(ch);
     return pager([...cards.map((c,i)=>`<div class="meta"><span>${c.tag}: ${esc(ch.topics[c.ti].title)}${lang==="hi"&&!window.HI[ch.id]?" (English only)":""}</span><button class="star" data-save="${ch.id}:${i}">${saved.includes(ch.id+":"+i)?"★":"☆"}</button></div>${c.h}`),
       `<div class="finish"><h2>You’ve finished the Chapter ${ch.id} cards 🎉</h2><p>Now lock it in with the exercises.</p><button class="btn" data-done="${ch.id}">${completed.includes(ch.id)?"Completed ✓":"Mark complete"}</button> <button class="btn alt" data-go="practice/${ch.id}">Start practice</button></div>`]); },
