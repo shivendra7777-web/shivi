@@ -220,6 +220,7 @@ if (window.visualViewport) {
 /* ---------- App UI ---------- */
 let xp=store.get("xp",0), saved=store.get("saved",[]), streak=store.get("streak",{d:"",n:0}), seen=store.get("seen",{}), xpKeys=store.get("xpKeys",[]);
 let lang=store.get("lang","en");
+const hx=(ch,k,i)=>lang==="hi"&&window.HIX?.[ch.id]?.[k][i];
 const tr=(ch,ti)=>{ const box=document.createElement("div"); box.innerHTML=ch.topics[ti].theory; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti][i]); return box; };
 const byId=id=>chapters.find(c=>c.id===+id);
 function award(key,n){ if(xpKeys.includes(key))return; xpKeys.push(key); xp+=n; store.set("xpKeys",xpKeys); store.set("xp",xp); toast("+"+n+" XP"); }
@@ -244,7 +245,7 @@ function cardsFor(ch){
   ch.topics.forEach((t,ti)=>{
     chunks(tr(ch,ti)).forEach(h=>c.push({ti,tag:"Concept",h}));
     (t.diagrams||[]).forEach(d=>c.push({ti,tag:"Diagram",h:`<h3>${esc(d.title)}</h3><div class="mermaid-box" data-src="${encodeURIComponent(d.code)}">Loading…</div>`}));
-    (t.examples||[]).forEach((x,ei)=>{ const id=`ex-${ti}-${ei}`; c.push({ti,tag:"Code",h:`<h3>${esc(x.title)}</h3><pre class="code" id="${id}-src">${esc(x.code)}</pre><button class="btn" data-run="${id}">▶ Run</button> <button class="btn alt" data-lab="${id}">Edit in Lab</button><pre class="output" id="${id}-out"></pre><div class="explain">${x.explanation||""}</div>`}); });
+    (t.examples||[]).forEach((x,ei)=>{ const id=`ex-${ti}-${ei}`; c.push({ti,tag:"Code",h:`<h3>${esc(x.title)}</h3><pre class="code" id="${id}-src">${esc(x.code)}</pre><button class="btn" data-run="${id}">▶ Run</button> <button class="btn alt" data-lab="${id}">Edit in Lab</button><pre class="output" id="${id}-out"></pre><div class="explain">${hx(ch,"x",ti+"-"+ei)||x.explanation||""}</div>`}); });
   });
   return c;
 }
@@ -258,9 +259,9 @@ const views={
     <input id="search" type="search" placeholder="Search chapters or topics">
     <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol></div>`; },
   learn(ch){ const cards=cardsFor(ch);
-    return pager([...cards.map((c,i)=>`<div class="meta"><span>${c.tag}: ${esc(ch.topics[c.ti].title)}</span><button class="star" data-save="${ch.id}:${i}">${saved.includes(ch.id+":"+i)?"★":"☆"}</button></div>${c.h}`),
+    return pager([...cards.map((c,i)=>`<div class="meta"><span>${c.tag}: ${esc(ch.topics[c.ti].title)}${lang==="hi"&&!window.HI[ch.id]?" (English only)":""}</span><button class="star" data-save="${ch.id}:${i}">${saved.includes(ch.id+":"+i)?"★":"☆"}</button></div>${c.h}`),
       `<div class="finish"><h2>You’ve finished the Chapter ${ch.id} cards 🎉</h2><p>Now lock it in with the exercises.</p><button class="btn" data-done="${ch.id}">${completed.includes(ch.id)?"Completed ✓":"Mark complete"}</button> <button class="btn alt" data-go="practice/${ch.id}">Start practice</button></div>`]); },
-  practice(ch){ return pager((ch.exercises||[]).map((e,i)=>`<h3>${esc(e.title)}</h3>${e.problem}${editor("exr-"+i,e.starter)} <button class="btn alt" data-show="hint-${i}">Hint</button> <button class="btn alt" data-show="sol-${i}">Solution</button><div class="hidden explain" id="hint-${i}">${e.hint||"Review the theory again."}</div><pre class="code hidden" id="sol-${i}">${esc(e.solution)}</pre><button class="btn alt" data-solved="${ch.id}-${i}">I solved it</button>`)); },
+  practice(ch){ return pager((ch.exercises||[]).map((e,i)=>`<h3>${esc(e.title)}</h3>${hx(ch,"p",i)?e.problem.replace(/<p>[\s\S]*?<\/p>/,"<p>"+hx(ch,"p",i)+"</p>"):e.problem}${editor("exr-"+i,e.starter)} <button class="btn alt" data-show="hint-${i}">Hint</button> <button class="btn alt" data-show="sol-${i}">Solution</button><div class="hidden explain" id="hint-${i}">${hx(ch,"h",i)||e.hint||"Review the theory again."}</div><pre class="code hidden" id="sol-${i}">${esc(e.solution)}</pre><button class="btn alt" data-solved="${ch.id}-${i}">I solved it</button>`)); },
   lab(){ return `<div class="scroller">${editor("playground",store.get("draft",'print("Hello, Python!")'))}</div>`; },
   me(){ return `<div class="scroller">${saved.map(k=>{const [c,i]=k.split(":"),ch=byId(c),card=cardsFor(ch)[i];return `<button class="row" data-go="learn/${c}/${i}">★ ${esc(ch.topics[card.ti].title)}<small>Chapter ${c}, ${card.tag}</small></button>`;}).join("")||"<p>Tap ☆ on any card to save it here.</p>"}</div>`; }
 };
@@ -288,10 +289,18 @@ function render(){
   else $("#readProgress").style.width="0";
   if(name==="learn")drawDiagrams();
 }
+function switchLang(){
+  lang=lang==="hi"?"en":"hi"; store.set("lang",lang);
+  const p=$("#pager"), x=p&&p.scrollLeft, typed=[...document.querySelectorAll("textarea.editor")].map(e=>[e.id,e.value]);
+  history.replaceState(null,"","#"+route.slice(0,2).join("/")); render();
+  typed.forEach(([id,v])=>$("#"+id).value=v); if(p)$("#pager").scrollLeft=x;
+  $("#langSw").setAttribute("aria-checked",lang==="hi");
+  if(lang==="hi")toast("Abhi sirf Chapter 1 Hinglish me hai");
+}
 function go(h){ location.hash=h; }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t||t.dataset.k!==undefined)return; const d=t.dataset;
-  if(t.id==="langBtn"){ lang=lang==="hi"?"en":"hi"; store.set("lang",lang); t.classList.toggle("on",lang==="hi"); return; }
+  if(t.id==="langSw"){ switchLang(); return; }
   if(t.id==="aaBtn"){ $("#readerPanel").hidden^=1; return; }
   if(d.font){ prefs.font=d.font; applyPrefs(); return; }
   if(d.tab) go(d.tab==="learn"||d.tab==="practice"?d.tab+"/"+current:d.tab);
@@ -312,5 +321,5 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.target.classList?.contains("editor")&&e.key==="Tab"){ e.preventDefault(); insertText(e.target,"    "); } });
 window.addEventListener("hashchange",render);
-applyPrefs(); $("#langBtn").classList.toggle("on",lang==="hi"); render();
+applyPrefs(); $("#langSw").setAttribute("aria-checked",lang==="hi"); render();
 setTimeout(()=>loadPython().catch(()=>{}),1500);
