@@ -24,11 +24,12 @@ self.addEventListener("fetch", e => {
     const hit = await cache.match(req);
     if (heavy && hit) return hit;                     // big files never change: cache first
     try {                                             // app files: network first, so updates arrive
-      const res = await fetch(req);
+      const res = await fetch(req.url, heavy ? {} : { cache: "no-cache" }); // skip stale HTTP cache
       if (res.ok) cache.put(req, res.clone());
       return res;
     } catch (err) {
-      if (hit) return hit;
+      const old = hit || await cache.match(req, { ignoreSearch: true });
+      if (old) return old;
       throw err;
     }
   })());
