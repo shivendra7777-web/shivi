@@ -220,8 +220,8 @@ if (window.visualViewport) {
 /* ---------- App UI ---------- */
 let xp=store.get("xp",0), saved=store.get("saved",[]), streak=store.get("streak",{d:"",n:0}), seen=store.get("seen",{}), xpKeys=store.get("xpKeys",[]);
 let lang=store.get("lang","en");
-const hx=(ch,k,i)=>lang==="hi"&&window.HIX?.[ch.id]?.[k][i];
-const tr=(ch,ti)=>{ const box=document.createElement("div"); box.innerHTML=ch.topics[ti].theory; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti][i]); if(h)box.querySelectorAll("td").forEach(c=>{ const v=window.HIT[c.innerHTML.trim().replace(/&quot;/g,'"')]; if(v)c.textContent=v; }); return box; };
+const hx=(ch,k,i)=>lang==="hi"&&window.HIX?.[ch.id]?.[k]?.[i];
+const tr=(ch,ti)=>{ const box=document.createElement("div"); const html=ch.topics[ti].theory.replace(/<p>((?:(?!<\/p>)[\s\S])*?)((?:<pre>[\s\S]*?<\/pre>)+)([\s\S]*?)<\/p>/g,"<p>$1</p>$2<p>$3</p>"); box.innerHTML=html; const h=lang==="hi"&&window.HI[ch.id]; if(h)[...box.querySelectorAll("p,li")].filter(e=>!e.closest("table")).forEach((e,i)=>e.hi=h[ti]?.[i]); if(h)box.querySelectorAll("td").forEach(c=>{ const v=window.HIT[c.innerHTML.trim().replace(/&quot;/g,'"').replace(/\\/g,"&#92;")]; if(v)c.textContent=v; }); return box; };
 const byId=id=>chapters.find(c=>c.id===+id);
 function award(key,n){ if(xpKeys.includes(key))return; xpKeys.push(key); xp+=n; store.set("xpKeys",xpKeys); store.set("xp",xp); toast("+"+n+" XP"); }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); setTimeout(()=>e.classList.remove("show"),1200); }
@@ -229,7 +229,7 @@ function touchStreak(){ const day=o=>new Date(Date.now()-o*864e5).toDateString()
 
 /* theory ko screen-size cards me todna */
 function chunks(box){
-  const split=s=>s.split(/(?<=[.?!]) (?=[A-Z<])/); const out=[]; let buf="",len=0;
+  const split=s=>{ const out=[],open=x=>(x.match(/<(strong|em|code|b)>/g)||[]).length>(x.match(/<\/(strong|em|code|b)>/g)||[]).length; for(const t of s.split(/(?<=[.?!]) (?=[A-Z<])/)){ if(out.length&&open(out[out.length-1]))out[out.length-1]+=" "+t; else out.push(t); } return out; }; const out=[]; let buf="",len=0;
   const flush=()=>{ if(buf)out.push(buf); buf=""; len=0; };
   const add=(h,l)=>{ if(len&&len+l>430)flush(); buf+=h; len+=l; };
   [...box.children].forEach(el=>{
@@ -257,7 +257,7 @@ const views={
     return `<div class="scroller"><div class="stats"><div><b>${[0,1].some(o=>streak.d===new Date(Date.now()-o*864e5).toDateString())?streak.n:0}</b>day streak</div><div><b>${xp}</b>XP</div><div><b>${pct}%</b>done</div></div>
     <button class="hero" data-go="learn/${next.id}"><small>Continue learning</small><strong>${esc(next.title)}</strong><span>Chapter ${next.id}, card ${(seen[next.id]||0)+1}</span></button>
     <input id="search" type="search" placeholder="Search chapters or topics">
-    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol><small>Version 9</small></div>`; },
+    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol><small>Version 42</small></div>`; },
   learn(ch){ const cards=cardsFor(ch);
     return pager([...cards.map((c,i)=>`<div class="meta"><span>${c.tag}: ${esc(ch.topics[c.ti].title)}${lang==="hi"&&!window.HI[ch.id]?" (English only)":""}</span><button class="star" data-save="${ch.id}:${i}">${saved.includes(ch.id+":"+i)?"★":"☆"}</button></div>${c.h}`),
       `<div class="finish"><h2>You’ve finished the Chapter ${ch.id} cards 🎉</h2><p>Now lock it in with the exercises.</p><button class="btn" data-done="${ch.id}">${completed.includes(ch.id)?"Completed ✓":"Mark complete"}</button> <button class="btn alt" data-go="practice/${ch.id}">Start practice</button></div>`]); },
@@ -295,7 +295,7 @@ function switchLang(){
   history.replaceState(null,"","#"+route.slice(0,2).join("/")); render();
   typed.forEach(([id,v])=>$("#"+id).value=v); if(p)$("#pager").scrollLeft=x;
   $("#langSw").setAttribute("aria-checked",lang==="hi");
-  if(lang==="hi")toast("Chapters 1 aur 2 Hinglish me hain");
+  if(lang==="hi")toast("Chapters 1 se 14 Hinglish me hain");
 }
 function go(h){ location.hash=h; }
 document.addEventListener("click",e=>{
