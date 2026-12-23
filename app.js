@@ -249,7 +249,7 @@ function cardsFor(ch){
   });
   return c;
 }
-const editor=(id,code)=>`<textarea class="editor" id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">${esc(code||"")}</textarea><button class="btn" data-run="${id}">▶ Run</button><pre class="output" id="${id}-out"></pre>`;
+const editor=(id,code)=>`<textarea class="editor" id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">${esc(code||"")}</textarea><button class="btn" data-run="${id}">▶ Run</button> <button class="btn alt" data-clear="${id}">Clear</button><pre class="output" id="${id}-out"></pre>`;
 const pager=pages=>`<div class="pager" id="pager">${pages.map(p=>`<article class="page"><div class="card">${p}</div></article>`).join("")}</div><div class="deckbar"><button class="btn alt" data-step="-1">Back</button><span id="count"></span><button class="btn" data-step="1">Next</button></div>`;
 
 const views={
@@ -257,7 +257,7 @@ const views={
     return `<div class="scroller"><div class="stats"><div><b>${[0,1].some(o=>streak.d===new Date(Date.now()-o*864e5).toDateString())?streak.n:0}</b>day streak</div><div><b>${xp}</b>XP</div><div><b>${pct}%</b>done</div></div>
     <button class="hero" data-go="learn/${next.id}"><small>Continue learning</small><strong>${esc(next.title)}</strong><span>Chapter ${next.id}, card ${(seen[next.id]||0)+1}</span></button>
     <input id="search" type="search" placeholder="Search chapters or topics">
-    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol><small>Version 42</small></div>`; },
+    <ol class="path">${chapters.map(c=>`<li data-find="${esc((c.title+" "+c.topics.map(t=>t.title).join(" ")).toLowerCase())}"><button data-go="learn/${c.id}"><i class="${completed.includes(c.id)?"done":""}">${completed.includes(c.id)?"✓":c.id}</i><span>${esc(c.title)}<small>${c.topics.length} topics, ${(c.exercises||[]).length} exercises</small></span></button></li>`).join("")}</ol><small>Version 43</small></div>`; },
   learn(ch){ const cards=cardsFor(ch);
     return pager([...cards.map((c,i)=>`<div class="meta"><span>${c.tag}: ${esc(ch.topics[c.ti].title)}${lang==="hi"&&!window.HI[ch.id]?" (English only)":""}</span><button class="star" data-save="${ch.id}:${i}">${saved.includes(ch.id+":"+i)?"★":"☆"}</button></div>${c.h}`),
       `<div class="finish"><h2>You’ve finished the Chapter ${ch.id} cards 🎉</h2><p>Now lock it in with the exercises.</p><button class="btn" data-done="${ch.id}">${completed.includes(ch.id)?"Completed ✓":"Mark complete"}</button> <button class="btn alt" data-go="practice/${ch.id}">Start practice</button></div>`]); },
@@ -306,6 +306,7 @@ document.addEventListener("click",e=>{
   if(d.tab) go(d.tab==="learn"||d.tab==="practice"?d.tab+"/"+current:d.tab);
   else if(d.go) go(d.go);
   else if(d.step) $("#pager").scrollBy({left:d.step*$("#pager").clientWidth,behavior:"smooth"});
+  else if(d.clear){ const ed=$("#"+d.clear), o=$("#"+d.clear+"-out"); ed.value=""; o.textContent=""; o.classList.remove("error"); if(d.clear==="playground")store.set("draft",""); ed.focus(); }
   else if(d.run){ const s=$("#"+d.run)||$(`#${d.run}-src`); runCode(s.value??s.textContent,$(`#${d.run}-out`),t); touchStreak(); }
   else if(d.lab){ store.set("draft",$(`#${d.lab}-src`).textContent); go("lab"); }
   else if(d.show) $("#"+d.show).classList.toggle("hidden");
